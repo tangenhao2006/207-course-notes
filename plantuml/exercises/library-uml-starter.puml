@@ -27,19 +27,95 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book {
+  - LOAN_PERIOD_DAYS : int = 21
+  - currentLoan : Loan
+  + getLoanPeriodDays() : int
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class DVD {
+  - LOAN_PERIOD_DAYS : int = 7
+  - currentLoan : Loan
+  + getLoanPeriodDays() : int
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceItem {
+}
 
-' TODO: add the arrows between all of your types.
+abstract class User {
+  - name : String
+  + getName() : String
+  + {abstract} logIn(password : String) : boolean
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  - loans : List<Loan>
+  - holds : List<Hold>
+  + logIn(password : String) : boolean
+  + placeHold(item : Borrowable) : Hold
+  + getLateFee() : double
+  + setLateFee(amount : double) : void
+}
+
+class Librarian {
+  - employeeId : String
+  + logIn(password : String) : boolean
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  - items : List<Item>
+  + addItem(item : Item) : void
+  + findByCatalogueNumber(number : String) : Item
+}
+
+class Loan {
+  - member : Member
+  - item : Borrowable
+  - dueDate : LocalDate
+  + getDueDate() : LocalDate
+  + isOverdue() : boolean
+}
+
+class Hold {
+  - member : Member
+  - item : Borrowable
+  - placedOn : LocalDate
+  + getMember() : Member
+  + getItem() : Borrowable
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+User <|-- Member
+User <|-- Librarian
+
+Catalogue o--> "*" Item
+Member --> "*" Loan
+Member --> "*" Hold
+Loan --> "1" Borrowable
+Hold --> "1" Borrowable
+Librarian ..> Catalogue
+Librarian ..> Member
 
 @enduml
